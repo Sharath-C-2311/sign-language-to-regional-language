@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gesture Data Collector</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f0f4ff, #c7d2fe);
+      color: #1f2937;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 10px;
+      min-height: 100vh;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1.5rem;
+      color: #1e3a8a;
+    }
+
+    video, canvas {
+      border: 4px solid #1e3a8a;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      max-width: 100%;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    button {
+      padding: 10px 15px;
+      margin: 8px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #6366f1;
+    }
+
+    button {
+      background-color: #4f46e5;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #4338ca;
+    }
+
+    #status {
+      margin-top: 15px;
+      font-weight: bold;
+      color: #065f46;
+      font-size: 1.2rem;
+    }
+
+    @media screen and (max-width: 700px) {
+      video, canvas {
+        width: 100%;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Gesture Data Collection</h1>
+
+  <video id="video" width="640" height="480" autoplay muted></video>
+  <canvas id="canvas" width="640" height="480" style="display:none;"></canvas>
+
+  <div>
+    <input type="text" id="labelInput" placeholder="Enter gesture label" />
+    <input type="number" id="sampleCount" value="100" min="1" />
+    <button onclick="startCollection()">Start Collecting</button>
+  </div>
+
+  <p id="status">Waiting...</p>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const statusDisplay = document.getElementById('status');
+
+    let collected = 0;
+    let totalSamples = 100;
+    let label = "";
+
+    // Access webcam
+    navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+      video.srcObject = stream;
+    }).catch(err => {
+      console.error("Webcam error:", err);
+      statusDisplay.textContent = "Error accessing webcam.";
+      statusDisplay.style.color = 'red';
+    });
+
+    function startCollection() {
+      label = document.getElementById('labelInput').value.trim();
+      totalSamples = parseInt(document.getElementById('sampleCount').value);
+      collected = 0;
+
+      if (!label) {
+        alert("Please enter a label for the gesture.");
+        return;
+      }
+
+      statusDisplay.textContent = `Collecting ${totalSamples} samples for "${label}"...`;
+      statusDisplay.style.color = "#1e40af";
+
+      const interval = setInterval(() => {
+        if (collected >= totalSamples) {
+          clearInterval(interval);
+          statusDisplay.textContent = `✅ Finished collecting samples for "${label}".`;
+          statusDisplay.style.color = "#10b981";
+          return;
+        }
+
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageData = canvas.toDataURL("image/jpeg");
+
+        fetch("http://localhost:5000/collect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: imageData, label: label })
+        })
+        .then(res => res.json())
+        .then(data => {
+          collected++;
+          statusDisplay.textContent = `Collected ${collected}/${totalSamples} for "${label}"`;
+        })
+        .catch(err => {
+          console.error("Error sending frame:", err);
+          statusDisplay.textContent = "Error sending frame.";
+          statusDisplay.style.color = "red";
+        });
+      }, 300); // Adjust if needed
+    }
+  </script>
+</body>
+</html>
+

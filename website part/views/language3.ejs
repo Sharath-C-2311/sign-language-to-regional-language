@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Select Language</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100vh;
+      background: linear-gradient(135deg, #312e81, #4f46e5); /* Indigo dark gradient */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .language-container {
+      background-color: rgba(31, 41, 55, 0.75); /* dark slate background */
+      padding: 40px 30px;
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+      user-select: none;
+    }
+
+    .language-container h2 {
+      margin-bottom: 20px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+    }
+
+    select, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 16px;
+      font-size: 17px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    select {
+      background-color: #e0e7ff; /* Light Indigo-100 */
+      color: #1e293b; /* Indigo-900 */
+      box-shadow: inset 0 2px 6px rgb(100 116 139 / 0.4);
+    }
+
+    select:hover, select:focus {
+      background-color: #c7d2fe; /* Indigo-200 */
+    }
+
+    button {
+      background-color: #6366f1; /* Indigo-500 */
+      color: white;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+      border-radius: 12px;
+    }
+
+    button:hover {
+      background-color: #4f46e5; /* Indigo-600 */
+      box-shadow: 0 8px 26px rgba(79, 70, 229, 0.7);
+    }
+
+    /* Admin button */
+    .admin-btn {
+  position: fixed;
+  top: 8px;
+  right:20px;
+  background-color: #02010c; /* Indigo-700 */
+  color: white;
+  border: none;
+  padding: 6px 10px; /* smaller padding */
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.75rem; /* smaller font */
+  box-shadow: 0 3px 8px rgba(67, 56, 202, 0.8);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  user-select: none;
+  z-index: 1000;
+  min-width: 40px;  /* smaller width */
+  width: auto;      /* auto width based on content */
+  text-align: center;
+  letter-spacing: 0.4px;
+  line-height: 1.2;
+}
+.admin-btn:hover {
+  background-color: #3730a3; /* Indigo-800 */
+  box-shadow: 0 5px 12px rgba(55, 48, 163, 0.9);
+}
+
+    .admin-btn:hover {
+      background-color: #3730a3; /* Indigo-800 */
+      box-shadow: 0 6px 18px rgba(55, 48, 163, 0.9);
+    }
+
+    /* Watermark CSS */
+    .watermark {
+      position: fixed;
+      bottom: 12px;
+      right: 12px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+      user-select: none;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+      letter-spacing: 2px;
+      font-style: italic;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+  <form action="/admin" method="post">
+  <button class="admin-btn" onclick="checkAdmin()">Admin</button>
+  </form>
+  <form action="/get-prediction" method="post">
+  <div class="language-container">
+    <h2>Select Your Preferred Language</h2>
+    <select id="languageSelect" name="language">
+      <option value="en">English</option>
+      <option value="hi">Hindi</option>
+      <option value="ta">Tamil</option>
+      <option value="te">Telugu</option>
+      <option value="bn">Bengali</option>
+      <option value="gu">Gujarati</option>
+      <option value="kn">Kannada</option>
+      <option value="ml">Malayalam</option>
+      <option value="mr">Marathi</option>
+      <option value="pa">Punjabi</option>
+    </select>
+    <button onclick="nextPage()">Continue</button>
+  </div>
+  <div class="watermark">Hack Thugs</div>
+  </form>
+</body>
+ <script>
+    function nextPage() {
+      const selectedLang = document.getElementById("languageSelect").value;
+      localStorage.setItem("selectedLanguage", selectedLang);
+      window.location.href = "quote.html";
+    }
+
+    function checkAdmin() {
+      const pass = prompt("Enter Admin Password:");
+      if (pass === "sagar123") {
+        window.location.href = "admin.html";
+      } else {
+        alert("Incorrect password!");
+      }
+    }
+
+    fetch('/get-prediction', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ selectedOption: selected })
+  });
+
+  </script>
+</html>

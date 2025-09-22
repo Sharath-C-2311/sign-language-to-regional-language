@@ -1,0 +1,177 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Real-Time Sign Language Translator</title>
+</head>
+<style>
+  
+</style>
+<body>
+  <h1>Real-Time Gesture Recognition</h1>
+  <video id="video" width="640" height="480" autoplay muted></video>
+  <canvas id="canvas" width="640" height="460" style="display: none;"></canvas>
+  <p>Prediction: <span id="prediction">Loading...</span></p>
+  <input type="hidden" id="language" value="<%= lang %>">
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const predictionDisplay = document.getElementById('prediction');
+    const ctx = canvas.getContext('2d');
+
+    let lastSpoken = ""; // Avoid repeating speech
+    let speaking = false;
+    var l = document.getElementById("language").value
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        video.srcObject = stream;
+        video.play();
+        setInterval(captureAndSendFrame, 1000); // Reduced delay for faster recognition
+      })
+      .catch(err => console.error("Webcam error:", err));
+
+    function captureAndSendFrame() {
+      ctx.save();
+      ctx.scale(-1, 1); // Flip horizontally
+      ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      const dataUrl = canvas.toDataURL('image/jpeg');
+
+      fetch('http://localhost:5000/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: dataUrl ,
+          lang:l
+        })
+      })
+        .then(res => res.json())
+        .then(data => {
+          const label = data.label || "No hand detected";
+          predictionDisplay.textContent = label;
+
+          if (label !== "No hand detected" && label !== lastSpoken && data.audio) {
+              const audio = new Audio(data.audio);
+              audio.play();
+              lastSpoken=label
+          }
+        })
+        .catch(err => {
+          console.error("API error:", err);
+          predictionDisplay.textContent = "Error";
+        });
+    }
+  </script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Real-Time Sign Language Translator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #312e81, #4f46e5);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1.5rem;
+      color: #ffffff;
+    }
+
+    video {
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+      margin-bottom: 1rem;
+      border: 4px solid #ffffff40;
+    }
+
+    #prediction {
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin-top: 1rem;
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+    }
+
+    p {
+      font-size: 1.2rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Real-Time Gesture Recognition</h1>
+  <video id="video" width="640" height="480" autoplay muted></video>
+  <canvas id="canvas" width="640" height="460" style="display: none;"></canvas>
+  <p>Prediction: <span id="prediction">Loading...</span></p>
+  <input type="hidden" id="language" value="<%= lang %>">
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const predictionDisplay = document.getElementById('prediction');
+    const ctx = canvas.getContext('2d');
+
+    let lastSpoken = ""; // Avoid repeating speech
+    let speaking = false;
+    const l = document.getElementById("language").value;
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        video.srcObject = stream;
+        video.play();
+        setInterval(captureAndSendFrame, 1000); // 1-second interval
+      })
+      .catch(err => console.error("Webcam error:", err));
+
+    function captureAndSendFrame() {
+      ctx.save();
+      ctx.scale(-1, 1); // Flip horizontally
+      ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      const dataUrl = canvas.toDataURL('image/jpeg');
+
+      fetch('http://localhost:5000/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: dataUrl, lang: l })
+      })
+      .then(res => res.json())
+      .then(data => {
+        const label = data.label || "No hand detected";
+        predictionDisplay.textContent = label;
+
+        if (label !== "No hand detected" && label !== lastSpoken && data.audio) {
+          const audio = new Audio(data.audio);
+          audio.play();
+          lastSpoken = label;
+        }
+      })
+      .catch(err => {
+        console.error("API error:", err);
+        predictionDisplay.textContent = "Error";
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# 🐍 Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.env
+*.sqlite3
+
+# 🧪 Virtual Environment
+myenv/
+
+# 📁 Data & Models
+*.h5
+*.npy
+*.npz
+*.csv
+*.tsv
+*.xlsx
+*.pkl
+
+# 🧪 Test Artifacts
+*.log
+*.tmp
+
+# 🌐 Node.js 
+node_modules/
+
+# 🧼 OS & Editor Junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
