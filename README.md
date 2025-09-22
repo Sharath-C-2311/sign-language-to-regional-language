@@ -30,19 +30,19 @@ Website: Node.js, Express.js, EJS, CSS
 ## 🚀 Getting Started
 1. cd ai model
 2. Set Up Python Environment (API)
-      python -m venv myenv
-      myenv\Scripts\activate  # Windows
-      source myenv/bin/activate  # macOS/Linux
-      pip install -r requirements.txt
+      - python -m venv myenv
+      - myenv\Scripts\activate  # Windows
+      - source myenv/bin/activate  # macOS/Linux
+      - pip install -r requirements.txt
 3. Collect Gesture Data
-      Run main.py to start capturing gesture images (python main.py)
-      Load (python load.py)
-      Train the Model (python train.py)
-      Test the Model (python test.py)
+      - Run main.py to start capturing gesture images (python main.py)
+      - Load (python load.py)
+      - Train the Model (python train.py)
+      - Test the Model (python test.py)
 4. Set Up Node.js Environment
-      cd website part
-      npm install
+      - cd website part
+      - npm install
 5. Run the API Server
-      python api.py
+      - python api.py
 7. Run the Web Server
-      node index.js or nodemon index.js (if nodemon installed)
+      - node index.js or nodemon index.js (if nodemon installed)
